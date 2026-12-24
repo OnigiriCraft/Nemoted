@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nemoted</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand">
+            <span class="brand-name">Nemoted</span>
+            <span id="guestBadge" class="badge badge-guest">Guest</span>
+          </div>
+          <button id="newChatBtn" class="btn btn-primary btn-sm" type="button">
+            新規チャット
+          </button>
+        </div>
+
+        <nav class="nav-tabs" aria-label="パネル切り替え">
+          <button class="nav-tab is-active" data-tab="threads" type="button">履歴</button>
+          <button class="nav-tab" data-tab="memories" type="button">メモリ</button>
+          <button class="nav-tab" data-tab="skills" type="button">スキル</button>
+          <button class="nav-tab" data-tab="settings" type="button">設定</button>
+        </nav>
+
+        <section id="panel-threads" class="sidebar-panel is-active">
+          <div id="guestLockThreads" class="lock-box hidden">
+            チャット履歴の保存はログイン後に利用できます。
+          </div>
+          <ul id="threadList" class="item-list"></ul>
+        </section>
+
+        <section id="panel-memories" class="sidebar-panel">
+          <div id="guestLockMemories" class="lock-box hidden">
+            メモリ機能はログイン後に利用できます。
+          </div>
+          <form id="memoryForm" class="stack-form">
+            <input
+              id="memoryFactInput"
+              type="text"
+              placeholder="覚えておいてほしい事実を入力"
+              maxlength="300"
+            />
+            <label class="checkbox-row">
+              <input id="memoryPinnedInput" type="checkbox" />
+              <span>固定（pinned）</span>
+            </label>
+            <button class="btn btn-secondary btn-sm" type="submit">メモリ追加</button>
+          </form>
+          <ul id="memoryList" class="item-list"></ul>
+        </section>
+
+        <section id="panel-skills" class="sidebar-panel">
+          <div id="guestLockSkills" class="lock-box hidden">
+            スキル機能はアカウント無しでは利用できません。GitHub / Bitbucket / GitLab でログインしてください。
+          </div>
+          <div id="skillEditor" class="stack-form">
+            <input id="skillNameInput" type="text" placeholder="スキル名" maxlength="80" />
+            <input
+              id="skillDescInput"
+              type="text"
+              placeholder="説明（任意）"
+              maxlength="240"
+            />
+            <textarea
+              id="skillPromptInput"
+              rows="3"
+              placeholder="システム指示（prompt_body）"
+            ></textarea>
+            <button id="saveSkillBtn" class="btn btn-secondary btn-sm" type="button">
+              スキル保存
+            </button>
+          </div>
+          <ul id="skillList" class="item-list"></ul>
+        </section>
+
+        <section id="panel-settings" class="sidebar-panel">
+          <div id="guestLockSettings" class="lock-box hidden">
+            設定の永続化はログイン後に利用できます。
+          </div>
+          <div class="stack-form">
+            <label class="field-label" for="settingThemeSelect">テーマ</label>
+            <select id="settingThemeSelect">
+              <option value="system">system</option>
+              <option value="light">light</option>
+              <option value="dark">dark</option>
+            </select>
+
+            <label class="checkbox-row">
+              <input id="settingMemoryEnabled" type="checkbox" />
+              <span>メモリをプロンプトへ注入</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input id="settingSkillsEnabled" type="checkbox" />
+              <span>スキルをプロンプトへ注入</span>
+            </label>
+
+            <button id="saveSettingsBtn" class="btn btn-primary btn-sm" type="button">
+              設定を保存
+            </button>
+          </div>
+        </section>
+
+        <div class="sidebar-footer">
+          <div id="authArea" class="auth-area">
+            <div id="userSummary" class="user-summary hidden">
+              <span id="userName"></span>
+              <button id="logoutBtn" class="btn btn-ghost btn-sm" type="button">
+                ログアウト
+              </button>
+            </div>
+            <div id="oauthButtons" class="oauth-buttons">
+              <a class="btn btn-oauth" href="/api/auth/github/start">GitHub でログイン</a>
+              <a class="btn btn-oauth" href="/api/auth/bitbucket/start">Bitbucket でログイン</a>
+              <a class="btn btn-oauth" href="/api/auth/gitlab/start">GitLab でログイン</a>
+              <button class="btn btn-oauth is-disabled" type="button" disabled>
+                Microsoft（将来対応・準備中）
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="chat-main">
+        <header class="chat-header">
+          <div class="header-left">
+            <button id="toggleSidebarBtn" class="btn btn-ghost btn-sm" type="button">
+              メニュー
+            </button>
+            <h1 id="activeThreadTitle" class="thread-title">ゲストチャット</h1>
+          </div>
+
+          <div class="header-right">
+            <label class="sr-only" for="modelSelect">モデル選択</label>
+            <select id="modelSelect" class="model-select"></select>
+            <span id="restrictionNotice" class="restriction-note"></span>
+          </div>
+        </header>
+
+        <div id="messageList" class="message-list" aria-live="polite"></div>
+
+        <form id="chatForm" class="composer">
+          <textarea
+            id="promptInput"
+            rows="3"
+            placeholder="メッセージを入力（Enter で送信、Shift+Enter で改行）"
+            required
+          ></textarea>
+          <div class="composer-actions">
+            <span id="streamStatus" class="stream-status"></span>
+            <button id="sendBtn" class="btn btn-primary" type="submit">送信</button>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
